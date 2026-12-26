@@ -4425,8 +4425,6 @@ GF.Part(function(GF)
 		GF.veil:Hide()
 		band.Veil:Hide()
 		chrome[#chrome + 1] = band.Veil
-		GF.cloud = Theme.CloudScrim(F)
-		GF.cloud:Hide()
 
 		-- Tab strip
 		strip = CreateFrame("Frame", nil, F)

@@ -738,11 +738,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			bv:SetPoint("TOPLEFT", F, "TOPLEFT", -14, out)
 			bv:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", 14, -o)
 		end
-		if GF.cloud then
-			GF.cloud:ClearAllPoints()
-			GF.cloud:SetPoint("TOPLEFT", F, "TOPLEFT", -44, 28)
-			GF.cloud:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", 44, -28)
-		end
 	end
 
 	-- With ui.growUp, the height from the window's pinned bottom edge to the top

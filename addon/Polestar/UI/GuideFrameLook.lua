@@ -103,7 +103,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		local v = GF.CloudBacking() and GF.Num("cloud") or 0
 		local r, g, b = Theme.Color("scrim")
 		s.parts[1]:SetVertexColor(r, g, b, min(1, v * 1.5))
-		if s.parts[2] then s.parts[2]:SetVertexColor(r, g, b, min(1, max(0, (v - 0.5) * 1.6))) end
+		local t2 = s.parts[2]
+		if t2 then
+			local a2 = min(1, max(0, (v - 0.5) * 1.6))
+			t2:SetShown(a2 > 0)
+			if a2 > 0 then t2:SetVertexColor(r, g, b, a2) end
+		end
 	end
 
 	-- The soft backing: Theme.TextShade behind each string (on its parent, under
@@ -237,6 +242,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		W.Painter(GF.veil, GF.PaintVeil)
 		W.Painter(band.Veil, GF.PaintVeil)
 		local cloud = GF.CloudBacking()
+		if cloud and not GF.cloud then
+			local c = Theme.CloudScrim(F)
+			c:SetPoint("TOPLEFT", F, "TOPLEFT", -44, 28)
+			c:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", 44, -28)
+			GF.cloud = c
+		end
 		if GF.cloud then
 			GF.cloud:SetShown(cloud)
 			W.Painter(GF.cloud, GF.PaintCloud)

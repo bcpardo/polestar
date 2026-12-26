@@ -47,8 +47,13 @@ end
 local function cloudAlphas()
 	if not (GF.cloud and GF.cloud.parts) then return 0, 0 end
 	local _, _, _, a1 = GF.cloud.parts[1]:GetVertexColor()
-	local _, _, _, a2 = GF.cloud.parts[2]:GetVertexColor()
-	return a1 or 0, a2 or 0
+	local t2 = GF.cloud.parts[2]
+	local a2 = 0
+	if t2 and t2:IsShown() then
+		local _, _, _, v = t2:GetVertexColor()
+		a2 = v or 0
+	end
+	return a1 or 0, a2
 end
 
 -- 1. Soft (3-slice glow halo)
@@ -57,7 +62,7 @@ stub.advance(0.1)
 local sCount, sParts, sTex, sAlpha = shownShades()
 local soft = {
 	shades = sCount, parts = sParts, tex = sTex, alpha = sAlpha,
-	cloud = GF.cloud:IsShown(), veil = GF.veil:IsShown(),
+	cloud = GF.cloud and GF.cloud:IsShown() or false, veil = GF.veil:IsShown(),
 }
 
 -- 2. Cloud (layered radial glow, driven by guideWindow.cloud up to 100%)
