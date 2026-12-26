@@ -826,6 +826,7 @@ local function slicedRim(f, key, kit, name, host, out, corner, edge, layer, sub)
 end
 
 -- The guide window (and the toasts, psLight).
+local SLIM_OUT = { 3, 3, 3, 3 }
 local GUIDE = {
 	forever = function(f, kit)
 		local a = opacity(f)
@@ -843,9 +844,9 @@ local GUIDE = {
 		o:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, botIn)
 		local p
 		if a < 0.99 then
-			p = slicedRim(f, "slim", kit, kit.slim, o, { 3, 3, 3, 3 }, 10, 6, "BORDER", 0)
+			p = slicedRim(f, "slim", kit, kit.slim, o, SLIM_OUT, 10, 6, "BORDER", 0)
 		else
-			p = sliced(f, "slim", kit, kit.slim, o, { 3, 3, 3, 3 }, "BORDER", 0, true)
+			p = sliced(f, "slim", kit, kit.slim, o, SLIM_OUT, "BORDER", 0, true)
 		end
 		for i = 1, 9 do p[i]:SetAlpha(1) end
 	end,
