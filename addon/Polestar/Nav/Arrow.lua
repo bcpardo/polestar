@@ -239,13 +239,14 @@ function Side.stackHeight(d)
 end
 
 -- Vertically centre the first shown line of a left/right text stack on the dial.
-function Side.fitAnchor(d)
+-- Returns the measured stack height so callers (e.g. fitPlate) can reuse it.
+function Side.fitAnchor(d, h)
 	local pos = d.textPos
 	if pos ~= "left" and pos ~= "right" then return end
 	local first = d.sideFirst
 	if not first then return end
-	local h = Side.stackHeight(d)
-	if h == d.sideH and pos == d.sidePosSet and first == d.sideFirstSet then return end
+	h = h or Side.stackHeight(d)
+	if h == d.sideH and pos == d.sidePosSet and first == d.sideFirstSet then return h end
 	d.sideH, d.sidePosSet, d.sideFirstSet = h, pos, first
 	first:ClearAllPoints()
 	if pos == "left" then
@@ -253,10 +254,11 @@ function Side.fitAnchor(d)
 	else
 		first:SetPoint("TOPLEFT", d.dial, "RIGHT", Side.GAP, h / 2)
 	end
+	return h
 end
 
 local PLATE_PAD = 6
-local function fitPlate(d)
+local function fitPlate(d, h)
 	local plate = d.backing
 	if not plate:IsShown() then return end
 	local maxW = 0
@@ -270,7 +272,7 @@ local function fitPlate(d)
 	end
 	local pos = d.textPos or "below"
 	if pos == "left" or pos == "right" then
-		local h = Side.stackHeight(d)
+		h = h or Side.stackHeight(d)
 		local pw = maxW + PLATE_PAD * 2
 		local ph = h + PLATE_PAD * 2
 		if pw == d.plateW and ph == d.plateH and pos == d.platePosSet then return end
@@ -811,8 +813,9 @@ function Side.ensureHook(d)
 	if d.plateHooked then return end
 	d.plateHooked = true
 	local onSetText = ns.Hook("hook SetText Arrow", function()
-		if d.textPos == "left" or d.textPos == "right" then Side.fitAnchor(d) end
-		if d.backingOn then fitPlate(d) end
+		local h
+		if d.textPos == "left" or d.textPos == "right" then h = Side.fitAnchor(d) end
+		if d.backingOn then fitPlate(d, h) end
 	end)
 	for _, fs in ipairs(d.plateTexts) do
 		hooksecurefunc(fs, "SetText", onSetText)
@@ -2446,8 +2449,8 @@ local function paintDial(d, lk, s, state, angle, dist, label, eta)
 	else
 		d.etaText:Hide()
 	end
-	Side.fitAnchor(d)
-	if d.backingOn then fitPlate(d) end
+	local h = Side.fitAnchor(d)
+	if d.backingOn then fitPlate(d, h) end
 end
 
 function Arrow.PaintDial(d, lk, s, state, angle, dist, label, eta)
