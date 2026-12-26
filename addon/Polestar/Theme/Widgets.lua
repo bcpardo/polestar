@@ -1250,27 +1250,31 @@ do
 		if not (fill and fill.SetVertexOffset) then return end
 		local bevel = f.psBevel or 0
 		if bevel <= 0 then
-			if f.psBevelApplied then resetVertices(fill) end
+			if f.psBevelApplied or f.psFillX2 ~= nil then
+				resetVertices(fill)
+				f.psFillX2, f.psFillX4, f.psFillDy = nil, nil, nil
+			end
 			return
 		end
-		if fillW <= 0 or totalW <= 0 then
-			resetVertices(fill)
-			return
+		local x2, x4, dy = 0, 0, 0
+		if fillW > 0 and totalW > 0 then
+			if fillW < bevel then
+				local h = f:GetHeight() or bevel
+				dy = h * (1 - fillW / bevel)
+				x2 = fillW
+			else
+				x2 = bevel
+				x4 = -max(0, min(bevel, fillW - (totalW - bevel)))
+			end
 		end
-		if fillW < bevel then
-			local h = f:GetHeight() or bevel
-			local dy = h * (1 - fillW / bevel)
+		if x2 == f.psFillX2 and x4 == f.psFillX4 and dy == f.psFillDy then return end
+		if f.psFillX2 == nil then
 			fill:SetVertexOffset(1, 0, 0)
 			fill:SetVertexOffset(3, 0, 0)
-			fill:SetVertexOffset(4, 0, dy)
-			fill:SetVertexOffset(2, fillW, dy)
-		else
-			local rightCut = max(0, min(bevel, fillW - (totalW - bevel)))
-			fill:SetVertexOffset(1, 0, 0)
-			fill:SetVertexOffset(2, bevel, 0)
-			fill:SetVertexOffset(3, 0, 0)
-			fill:SetVertexOffset(4, -rightCut, 0)
 		end
+		fill:SetVertexOffset(2, x2, dy)
+		fill:SetVertexOffset(4, x4, dy)
+		f.psFillX2, f.psFillX4, f.psFillDy = x2, x4, dy
 	end
 
 	-- Bevel a progress line's bottom corners inward by `bevel` units (45° miter
@@ -1279,11 +1283,12 @@ do
 		bevel = max(0, bevel or 0)
 		f.psBevel = bevel
 		if bevel > 0 then
-			if f.Track and f.Track.SetVertexOffset then
+			if f.Track and f.Track.SetVertexOffset and f.psTrackBevel ~= bevel then
 				f.Track:SetVertexOffset(1, 0, 0)
 				f.Track:SetVertexOffset(2, bevel, 0)
 				f.Track:SetVertexOffset(3, 0, 0)
 				f.Track:SetVertexOffset(4, -bevel, 0)
+				f.psTrackBevel = bevel
 				f.psBevelApplied = true
 			end
 			local totalW = f.psTotalW or f:GetWidth() or 0
@@ -1291,7 +1296,7 @@ do
 		elseif f.psBevelApplied then
 			resetVertices(f.Track)
 			resetVertices(f.Fill)
-			f.psBevelApplied = nil
+			f.psBevelApplied, f.psTrackBevel, f.psFillX2, f.psFillX4, f.psFillDy = nil, nil, nil, nil, nil
 		end
 	end
 
